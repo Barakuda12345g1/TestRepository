@@ -59,3 +59,27 @@ def find_outliers_z_score(data, feature, left=3, right=3, log_scale=False):
     cleaned = data[(x > lower_bound) & (x < upper_bound)]
     return outliers, cleaned
 
+def find_outliers_quantile(data, feature, left=0.01, right=0.99):
+    """
+    Находит выбросы в данных, используя верхние и нижние границы в данных,
+    которые можно найти при помощи квантилей.
+    Args:
+        data (_type_): набор данных
+        feature (_type_): имя признака, 
+        на основpandas.DataFrame: наблюдения, попавшие в разряд выбросов
+        pandas.DataFrame: очищенные данные, из которых исключены выбросые которого происходит поиск выбросов
+        left (float, optional): Квантиль в левую сторону распределения.
+        По умолнчанию 0.01.
+        right (float, optional): Квантиль в правую сторону распределения. 
+        По умолчанию 0.99.
+
+    Returns:
+        pandas.DataFrame: наблюдения, попавшие в разряд выбросов
+        pandas.DataFrame: очищенные данные, из которых исключены выбросы
+    """
+    x = data[feature]
+    lower_bound = x.quantile(left)
+    upper_bound = x.quantile(right)
+    outliers = data[(x < lower_bound) | (x > upper_bound)]
+    cleaned = data[(x > lower_bound) & (x < upper_bound)]
+    return outliers, cleaned
